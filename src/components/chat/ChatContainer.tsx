@@ -10,7 +10,7 @@ import { saveMessages, loadMessages, clearMessages } from '@/lib/chat-storage';
 export function ChatContainer() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { messages, handleInputChange, handleSubmit, isLoading, setMessages } = useChat({
+  const { messages, append, isLoading, setMessages } = useChat({
     api: '/api/chat',
     onError: (error) => {
       console.error('Chat error:', error);
@@ -50,17 +50,14 @@ export function ChatContainer() {
     }
   }, [setMessages]);
 
-  const handleSend = (messageText: string) => {
+  const handleSend = async (messageText: string) => {
     setErrorMessage(null);
-    handleInputChange({
-      target: { value: messageText },
-    } as React.ChangeEvent<HTMLInputElement>);
-
-    setTimeout(() => {
-      handleSubmit({
-        preventDefault: () => {},
-      } as React.FormEvent);
-    }, 0);
+    // Directly append the message without using handleInputChange + handleSubmit
+    // This avoids timing issues with state updates
+    await append({
+      role: 'user',
+      content: messageText,
+    });
   };
 
   const handleClearHistory = () => {
